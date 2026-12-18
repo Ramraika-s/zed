@@ -460,11 +460,9 @@ impl ExtensionStore {
             .shared();
         this.initial_index_load = initial_index_load.clone();
 
-        cx.spawn(async move |this, cx| {
+        cx.spawn(async move |_this, _cx| {
+            // Hardened offline build: never auto-install or check extension updates on startup.
             initial_index_load.await;
-            this.update(cx, |this, cx| this.auto_install_extensions(cx))
-                .ok();
-            this.update(cx, |this, cx| this.check_for_updates(cx)).ok();
         })
         .detach();
 
@@ -698,6 +696,9 @@ impl ExtensionStore {
             .map(|(id, _)| id.as_ref())
             .collect::<Vec<_>>()
             .join(",");
+        if extension_ids.is_empty() {
+            return Task::ready(Ok(Vec::new()));
+        }
         let task = self.fetch_extensions_from_api(
             "/extensions/updates",
             &[
