@@ -517,7 +517,7 @@ impl LlamaCppLanguageModelProvider {
                                 // the new URL (re-auth below restarts it).
                                 this.model_event_task = None;
                                 write_recover(&this.loading_progress).clear();
-                                this.authenticate(cx).detach();
+                                // Hardened offline build: suppress eager localhost model probe on settings load.
                             }
                             cx.notify();
                         }
@@ -543,9 +543,7 @@ impl LlamaCppLanguageModelProvider {
                 }
             }),
         };
-        // Discover eagerly so a running server is picked up without opening settings.
-        this.state
-            .update(cx, |state, cx| state.restart_fetch_models_task(cx));
+        // Hardened offline build: suppress eager localhost model probe on startup.
         this
     }
 

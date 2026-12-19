@@ -221,7 +221,7 @@ impl LmStudioLanguageModelProvider {
                                 cx,
                             );
                             settings = new_settings;
-                            this.restart_fetch_models_task(cx);
+                            // Hardened offline build: suppress eager localhost model probe on settings load.
                             cx.notify();
                         }
                         let new_disable_ai = crate::ai_disabled(cx);
@@ -247,8 +247,7 @@ impl LmStudioLanguageModelProvider {
             }),
             request_limiters: ModelRateLimiters::default(),
         };
-        this.state
-            .update(cx, |state, cx| state.restart_fetch_models_task(cx));
+        // Hardened offline build: suppress eager localhost model probe on startup.
         this
     }
 

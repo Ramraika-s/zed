@@ -233,7 +233,7 @@ impl OllamaLanguageModelProvider {
                                     cx,
                                 );
                                 this.fetched_models.clear();
-                                this.authenticate(cx).detach();
+                                // Hardened offline build: suppress eager localhost model probe on settings load.
                             }
                             cx.notify();
                         }

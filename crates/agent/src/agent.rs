@@ -426,8 +426,7 @@ pub struct LanguageModels {
 impl LanguageModels {
     fn new(cx: &mut App) -> Self {
         let (refresh_models_tx, refresh_models_rx) = watch::channel(());
-        LanguageModelRegistry::global(cx)
-            .update(cx, |registry, cx| registry.authenticate_providers(cx));
+        // Hardened offline build: skip eager startup provider auth/model probes.
 
         let mut this = Self {
             models: HashMap::default(),
